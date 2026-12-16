@@ -1228,6 +1228,113 @@ body {
         animation: none;
     }
 }
+/* Cursor styles animation */
+/* Custom Dual Cursor */
 
+@media (hover: hover) and (pointer: fine) {
 
+    body {
+        cursor: none;
+    }
 
+    a, button, img {
+        cursor: none;
+    }
+
+    .cursor-dot {
+        width: 8px;
+        height: 8px;
+        background: #581b01;
+        position: fixed;
+        top: 0;
+        left: 0;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+    }
+
+    .cursor-outline {
+        width: 35px;
+        height: 35px;
+        border: 1.5px solid #89422e;
+        border-radius: 50%;
+         /* Soft outer glow */
+        box-shadow:
+            0 0 15px rgba(235, 232, 231, 0.4),
+            0 0 12px rgba(137, 66, 46, 0.25),
+            0 0 20px rgba(137, 66, 46, 0.12);
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 99998;
+        transform: translate(-50%, -50%);
+        transition:
+            width 0.3s ease,
+            height 0.3s ease,
+            background 0.3s ease;
+    }
+
+    .cursor-outline.hover {
+        width: 65px;
+        height: 65px;
+        background: rgba(137, 66, 46, 0.12);
+    }
+}
+
+/* 3D PRODUCT CARD ANIMATION */
+
+.title-card {
+    position: relative;
+    transform-style: preserve-3d;
+
+    --rotate-x: 0deg;
+    --rotate-y: 0deg;
+    --lift: 0px;
+    --glare-x: 50%;
+    --glare-y: 50%;
+    --glare-opacity: 0;
+
+    transform:
+        perspective(1000px)
+        rotateX(var(--rotate-x))
+        rotateY(var(--rotate-y))
+        translateY(var(--lift));
+
+    transition: transform 0.3s ease;
+    will-change: transform;
+}
+
+/* Light reflection */
+
+.title-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: radial-gradient(
+        circle at var(--glare-x) var(--glare-y),
+        rgba(255,255,255,0.35),
+        transparent 45%
+    );
+
+    opacity: var(--glare-opacity);
+    transition: opacity 0.3s ease;
+}
+
+/* Hover */
+
+.title-card:hover {
+    z-index: 5;
+    transition: none;
+}
+.product-card.title-card {
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.1s ease;
+}
+.product-card:hover {
+    transform: translateY(-10px);
+}

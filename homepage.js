@@ -1,16 +1,90 @@
 
-function toggleWishlist(button) {
 
-    const heart = button.querySelector("i");
+function toggleWishlist(button, productId) {
+    if (!productId) {
+        console.error("A unique product ID is required.");
+        return;
+    }
 
-    heart.classList.toggle("fa-regular");
-    heart.classList.toggle("fa-solid");
+    let wishlist = getWishlist();
 
-    button.classList.toggle("active");
+    const icon = button.querySelector("i");
+
+    if (wishlist.includes(productId)) {
+        // Remove product from wishlist
+        wishlist = wishlist.filter(function(id) {
+            return id !== productId;
+        });
+
+        button.classList.remove("active", "liked");
+
+        if (icon) {
+            icon.classList.remove("fa-solid");
+            icon.classList.add("fa-regular");
+        }
+
+    } else {
+        // Add product to wishlist
+        wishlist.push(productId);
+
+        button.classList.add("active", "liked");
+
+        if (icon) {
+            icon.classList.remove("fa-regular");
+            icon.classList.add("fa-solid");
+        }
+    }
+
+    localStorage.setItem(
+        "pehnawaWishlist",
+        JSON.stringify(wishlist)
+    );
 
     updateWishlistCount();
 }
 
+
+/* Update the wishlist number in the header */
+
+function updateWishlistCount() {
+    const wishCount = document.getElementById("wish_count");
+
+    if (!wishCount) return;
+
+    wishCount.textContent = getWishlist().length;
+}
+
+
+/* Restore selected hearts when the page opens */
+
+function loadWishlistHearts() {
+    const wishlist = getWishlist();
+
+    document.querySelectorAll(".wishlist-btn").forEach(
+        function(button) {
+            // Read the product ID from the onclick attribute
+            const onclickText = button.getAttribute("onclick") || "";
+
+            const match = onclickText.match(
+                /toggleWishlist\(this,\s*['"]([^'"]+)['"]\)/
+            );
+
+            if (!match) return;
+
+            const productId = match[1];
+            const selected = wishlist.includes(productId);
+            const icon = button.querySelector("i");
+
+            button.classList.toggle("active", selected);
+            button.classList.toggle("liked", selected);
+
+            if (icon) {
+                icon.classList.toggle("fa-solid", selected);
+                icon.classList.toggle("fa-regular", !selected);
+            }
+        }
+    );
+}
 
 /* 2. SCROLL REVEAL ANIMATION
 */
@@ -64,35 +138,22 @@ function updateCartCount() {
         cache: "no-store"
     })
 
-    .then(response => response.text())
+     .then(function(response) {
+            if (!response.ok) {
+                throw new Error("Could not load cart count");
+            }
 
-    .then(count => {
-
-        cartCount.textContent = count.trim();
-
-    })
-
-    .catch(error => {
-
-        console.error("Cart count error:", error);
-
-    });
-
+            return response.text();
+        })
+        .then(function(count) {
+            cartCount.textContent = count.trim();
+        })
+        .catch(function(error) {
+            console.error("Cart count error:", error);
+        });
 }
 
-function updateWishlistCount() {
 
-    const wishCount = document.getElementById("wish_count");
-
-    if (!wishCount) return;
-
-    const selectedHearts = document.querySelectorAll(
-        ".wishlist.active"
-    ).length;
-
-    wishCount.textContent = selectedHearts;
-
-}
 // user accont dropdown
 function updateAccountStatus() {
 
@@ -288,5 +349,97 @@ document.addEventListener("DOMContentLoaded", function() {
     updateWishlistCount();
 
     updateAccountStatus();
+
+});
+
+// cursor effect animation
+const dot = document.querySelector(".cursor-dot");
+const outline = document.querySelector(".cursor-outline");
+
+let mouseX = 0;
+let mouseY = 0;
+
+let outlineX = 0;
+let outlineY = 0;
+
+// Track mouse movement
+document.addEventListener("mousemove", (e) => {
+
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    dot.style.left = mouseX + "px";
+    dot.style.top = mouseY + "px";
+
+});
+
+// Smooth trailing animation
+function animateCursor() {
+
+    outlineX += (mouseX - outlineX) * 0.15;
+    outlineY += (mouseY - outlineY) * 0.15;
+
+    outline.style.left = outlineX + "px";
+    outline.style.top = outlineY + "px";
+
+    requestAnimationFrame(animateCursor);
+}
+
+animateCursor();
+
+// Hover effect
+document.querySelectorAll("a, button, .product-card").forEach(item => {
+
+    item.addEventListener("mouseenter", () => {
+        outline.classList.add("hover");
+    });
+
+    item.addEventListener("mouseleave", () => {
+        outline.classList.remove("hover");
+    });
+
+});
+
+// 3D PRODUCT CARD MOVEMENT
+
+const cards = document.querySelectorAll(".product-card");
+
+cards.forEach(card => {
+
+    card.addEventListener("mousemove", (e) => {
+
+        const rect = card.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = (x / rect.width) - 0.5;
+        const centerY = (y / rect.height) - 0.5;
+
+        const rotateY = centerX * 25;
+        const rotateX = -centerY * 25;
+
+        // Rotate the WHOLE outer card
+        card.style.transform =
+            `perspective(1000px)
+             rotateX(${rotateX}deg)
+             rotateY(${rotateY}deg)
+             translateY(-12px)`;
+
+        // Move light reflection
+        card.style.setProperty("--glare-x", (x / rect.width) * 100 + "%");
+        card.style.setProperty("--glare-y", (y / rect.height) * 100 + "%");
+        card.style.setProperty("--glare-opacity", "1");
+
+    });
+
+    card.addEventListener("mouseleave", () => {
+
+        card.style.transform =
+            "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+
+        card.style.setProperty("--glare-opacity", "0");
+
+    });
 
 });

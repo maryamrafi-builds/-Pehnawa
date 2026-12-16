@@ -431,3 +431,92 @@ document.addEventListener("DOMContentLoaded", function() {
     updateAccountStatus();
 
 });
+
+/* 3D PRODUCT CARD TILT */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const cards = document.querySelectorAll(".title-card");
+
+    console.log("3D cards found:", cards.length);
+
+    cards.forEach(card => {
+
+        card.addEventListener("mousemove", (e) => {
+
+            const rect = card.getBoundingClientRect();
+
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const centerX = x / rect.width;
+            const centerY = y / rect.height;
+
+            const rotateY = (centerX - 0.5) * 25;
+            const rotateX = (0.5 - centerY) * 25;
+
+            card.style.transition = "none";
+
+            card.style.setProperty("--rotate-x", rotateX + "deg");
+            card.style.setProperty("--rotate-y", rotateY + "deg");
+            card.style.setProperty("--lift", "-8px");
+
+            card.style.setProperty("--glare-x", centerX * 100 + "%");
+            card.style.setProperty("--glare-y", centerY * 100 + "%");
+            card.style.setProperty("--glare-opacity", "1");
+
+        });
+
+        card.addEventListener("mouseleave", () => {
+
+            card.style.transition = "transform 0.5s ease";
+
+            card.style.setProperty("--rotate-x", "0deg");
+            card.style.setProperty("--rotate-y", "0deg");
+            card.style.setProperty("--lift", "0px");
+
+            card.style.setProperty("--glare-opacity", "0");
+
+        });
+
+    });
+
+});
+// 3D PRODUCT CARD ROTATION
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const cards = document.querySelectorAll(".title-card");
+
+    console.log("Cards found:", cards.length);
+
+    cards.forEach(card => {
+
+        card.addEventListener("mousemove", (e) => {
+
+            const rect = card.getBoundingClientRect();
+
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const centerX = (x / rect.width) - 0.5;
+            const centerY = (y / rect.height) - 0.5;
+
+            const rotateY = centerX * 25;
+            const rotateX = -centerY * 25;
+
+            card.style.transform =
+                `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
+
+        });
+
+        card.addEventListener("mouseleave", () => {
+
+            card.style.transform =
+                "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)";
+
+        });
+
+    });
+
+});

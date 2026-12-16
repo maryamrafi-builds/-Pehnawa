@@ -432,7 +432,7 @@ nav a{
 
 /** hero section**/
 .hero {
-    min-height: 550px;
+    min-height: 600px;
     display: flex;
     align-items: center;
     padding: 50px 7%;
@@ -651,8 +651,8 @@ background-color: #5e2d20;
  .shop-section{
    
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));  /*grid-template-columns defines the number of columns.   repeat(5, ...) creates exactly five columns.   1fr gives each column an equal share of the available space.   - minmax(0, 1fr) lets each column shrink to fit its share.*/
-    gap: 40px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));  
+    gap: 28px 20px;
     padding:50px;
     background-color: #FAEEE2;
     
@@ -666,7 +666,15 @@ background-color: #5e2d20;
     padding: 1px;
     margin-top: 1px;
     overflow: hidden;
+    /* Smooth card movement */
+    transition: transform 0.4s ease,
+                box-shadow 0.4s ease;
  }
+ .box-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
 
  .box-img{
    position: relative;
@@ -680,33 +688,44 @@ background-color: #5e2d20;
  .box:hover .box-img {
     transform: scale(1.05);
 }
+
+.box:hover {
+    transform: translateY(-9px);
+    box-shadow: 0 15px 30px rgba(74, 39, 25, 0.16);
+}
  .wishlist {
     position: absolute;
-    top: 8px;
-    right: 2px;
+    top: 12px;
+    right: 7px;
+    z-index: 2;
     background: transparent;
     border: none;
-    font-size: 20px;
+    font-size: 25px;
     color: #fffcfc;
     cursor: pointer;
+  
     
+}
+.wishlist:hover {
+        transform: translateY(-1px) scale(1.12);
 }
 .wishlist.active {
     color: #e63946;
 }
  .pic-info{
     color: black;
-    padding-left: 10px;
-    font-size: 14px;
-    
+     padding: 8px 18px 0;
+    font-size: 15px;
+    flex: 1;
  }
 .pic-info p {
     font-family: Georgia, 'Times New Roman', Times, serif;
     line-height: 1.5;
+    margin: 12px 0;
 }
 
 .pic-info span {
-    position: static;
+   
     display: inline-block;
     color: #ad3d30;
     font-weight: bold;
@@ -714,16 +733,26 @@ background-color: #5e2d20;
     line-height: 1.5;
 }
  .add-to-cart{
-    width: 100%;
+    width: calc(100% - 36px);
     height: 38px;
+     margin: 10px 18px 18px;
      background-color: #89422e;  
     color: white;
     border: none;
     cursor: pointer;
     border-radius: 50px;
+     font-size: 12px;
+    font-weight: 500;
+
+    transition: transform 0.35s ease,
+                background-color 0.35s ease,
+                box-shadow 0.35s ease;
  }
+
  .add-to-cart:hover{
+     transform: translateY(-5px);
     background-color: rgb(109, 44, 28);
+     box-shadow: 0 8px 16px rgba(74, 39, 25, 0.18);
  }
  /* STORY CONTENT */
  .story-section {
@@ -1112,3 +1141,94 @@ body {
     
 }
 
+/* Cursor styles animation */
+/* Custom Dual Cursor */
+
+@media (hover: hover) and (pointer: fine) {
+
+    body {
+        cursor: none;
+    }
+
+    a, button, img {
+        cursor: none;
+    }
+
+    .cursor-dot {
+        width: 8px;
+        height: 8px;
+        background: #581b01;
+        position: fixed;
+        top: 0;
+        left: 0;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+    }
+
+    .cursor-outline {
+        width: 35px;
+        height: 35px;
+        border: 1.5px solid #89422e;
+        border-radius: 50%;
+         /* Soft outer glow */
+        box-shadow:
+            0 0 15px rgba(235, 232, 231, 0.4),
+            0 0 12px rgba(137, 66, 46, 0.25),
+            0 0 20px rgba(137, 66, 46, 0.12);
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 99998;
+        transform: translate(-50%, -50%);
+        transition:
+            width 0.3s ease,
+            height 0.3s ease,
+            background 0.3s ease;
+    }
+
+    .cursor-outline.hover {
+        width: 65px;
+        height: 65px;
+        background: rgba(137, 66, 46, 0.12);
+    }
+}
+
+
+/* 3D PRODUCT CARD EFFECT */
+
+.product-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 5px;
+
+    transform-style: preserve-3d;
+    will-change: transform;
+
+    transition: transform 0.25s ease;
+}
+
+/* LIGHT REFLECTION */
+
+.product-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.35),
+        transparent 45%
+    );
+
+    opacity: var(--glare-opacity, 0);
+    transition: opacity 0.3s ease;
+}
+
+.product-card:hover {
+    z-index: 5;
+    transition: none;
+}
