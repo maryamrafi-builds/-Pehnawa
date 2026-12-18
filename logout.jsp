@@ -1,4 +1,4 @@
 <%
 session.invalidate();
-response.sendRedirect("homepage.html");
+response.sendRedirect("homepage.jsp");
 %>

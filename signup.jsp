@@ -40,7 +40,7 @@ try{
         out.println("<!DOCTYPE html><html><body>");
         out.println("<script>");
         out.println("alert('Account created successfully!');");
-        out.println("window.location.href = 'homepage.html';");
+        out.println("window.location.href = 'homepage.jsp';");
         out.println("</script>");
         out.println("</body></html>");
         

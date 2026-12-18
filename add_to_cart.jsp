@@ -30,5 +30,5 @@ if (product != null && !product.trim().isEmpty()) {
     cart.add(product);
 }
 
-response.sendRedirect("homepage.html?cart=added");
+response.sendRedirect("homepage.jsp?cart=added");
 %>
