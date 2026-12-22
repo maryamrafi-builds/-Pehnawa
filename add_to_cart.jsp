@@ -1,34 +1,62 @@
 
 <%@ page import="java.util.*" %>
-<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ page contentType="text/plain; charset=UTF-8" %>
 
 <%
-String product = request.getParameter("product");
+boolean bulk = "1".equals(request.getParameter("bulk"));
 
-// Check whether the user is logged in.
+String[] products = request.getParameterValues("product");
+
+// Check login
 if (session.getAttribute("userId") == null) {
 
-    // Remember which product the user selected.
-    if (product != null && !product.trim().isEmpty()) {
-        session.setAttribute("pendingProduct", product);
+    if (bulk) {
+        response.setStatus(401);
+        out.print("Please login first.");
+    } else {
+        String product = request.getParameter("product");
+
+        if (product != null && !product.trim().isEmpty()) {
+            session.setAttribute("pendingProduct", product);
+        }
+
+        response.sendRedirect("login.html");
     }
-    response.sendRedirect("login.html");
+
     return;
 }
 
-// User is logged in: add the product to the session cart.
-if (product != null && !product.trim().isEmpty()) {
+// Get existing cart
+List<String> cart =
+    (List<String>) session.getAttribute("cart");
 
-    List<String> cart =
-        (List<String>) session.getAttribute("cart");
-
-    if (cart == null) {
-        cart = new ArrayList<String>();
-        session.setAttribute("cart", cart);
-    }
-
-    cart.add(product);
+if (cart == null) {
+    cart = new ArrayList<String>();
 }
 
-response.sendRedirect("homepage.jsp?cart=added");
+// Add selected products
+if (products != null) {
+
+    for (String product : products) {
+
+        if (product != null && !product.trim().isEmpty()) {
+
+            product = product.trim();
+
+            // Avoid adding the same product twice
+            if (!cart.contains(product)) {
+                cart.add(product);
+            }
+        }
+    }
+}
+
+session.setAttribute("cart", cart);
+
+// AJAX request from Add All button
+if (bulk) {
+    out.print("success");
+} else {
+    response.sendRedirect("homepage.jsp?cart=added");
+}
 %>

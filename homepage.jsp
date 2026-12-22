@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="images/font/icon/css/all.min.css">
-    <link rel="stylesheet" href="images/font/icon/css/fontawesome.min.css">
 
         <link rel="stylesheet" href="homepage.css"> 
 
@@ -44,13 +43,21 @@
     </nav>
 
     <div  class="header-icons">
-        <a href="#" class="cart" title="Wishlist">
-         <i class="fa-solid fa-heart"></i>
-        <span id="wish_count">0</span> 
-            </a>
-    <a href="#" class="cart" title="shopping Cart">
+        <a href="#" class="cart"
+   title="Wishlist"
+   onclick="openWishlist(event)">
+
+    <i class="fa-solid fa-heart"></i>
+    <span id="wish_count">0</span>
+
+</a>
+    <a href="#" class="cart"
+   title="Shopping Cart"
+   onclick="openCart(event)">
+
     <i class="fa-solid fa-bag-shopping"></i>
     <span id="cart_count">0</span>
+
 </a>
 
    <div class="profile-dropdown">
@@ -93,6 +100,135 @@
     </div>
 </div>
         </div>
+        <!-- WISHLIST OVERLAY -->
+<div class="wishlist-overlay"
+     id="wishlist-overlay"
+     onclick="closeWishlist()">
+</div>
+
+<!-- WISHLIST DRAWER -->
+<aside class="wishlist-drawer" id="wishlist-drawer">
+
+    <div class="wishlist-header">
+        <h2><i class="fa-solid fa-heart"></i> My Wishlist</h2>
+
+        <button type="button"
+                class="wishlist-close"
+                onclick="closeWishlist()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="wishlist-items" id="wishlist-items">
+        <p class="wishlist-loading">Loading wishlist...</p>
+    </div>
+
+    <div class="wishlist-footer">
+
+    <div class="wishlist-total">
+        <span>Total Amount</span>
+        <strong id="wishlist-total">Rs. 0</strong>
+    </div>
+
+    <button type="button"
+            class="wishlist-add-all"
+            id="wishlist-add-all"
+            onclick="addAllToBag()">
+
+        <i class="fa-solid fa-bag-shopping"></i>
+        Add All to Bag
+
+    </button>
+
+</div>
+</aside>
+<!-- CART OVERLAY -->
+<div class="cart-overlay"
+     id="cart-overlay"
+     onclick="closeCart()">
+</div>
+
+
+<!-- CART DRAWER -->
+<aside class="cart-drawer" id="cart-drawer">
+
+    <!-- CART HEADER -->
+    <div class="cart-header">
+
+        <h2>
+            <i class="fa-solid fa-bag-shopping"></i>
+            My Shopping Bag
+        </h2>
+
+        <button type="button"
+                class="cart-close"
+                onclick="closeCart()">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- CART ITEMS -->
+    <div class="cart-items" id="cart-items">
+
+        <div class="cart-empty">
+
+            <i class="fa-solid fa-bag-shopping"></i>
+
+            <h3>Your Bag is Empty</h3>
+
+            <p>Discover your favourite styles at Pehnawa!</p>
+
+            <button onclick="closeCart()">
+                CONTINUE SHOPPING
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- CART FOOTER -->
+    <div class="cart-footer">
+
+        <div class="cart-total">
+
+            <span>Subtotal</span>
+
+            <strong id="cart-total">
+                Rs. 0
+            </strong>
+
+        </div>
+
+        <p class="cart-note">
+            Shipping charges calculated at checkout.
+        </p>
+
+        <button type="button"
+                class="cart-checkout"
+                onclick="window.location.href='checkout.jsp'">
+
+            PROCEED TO CHECKOUT
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+        <button type="button"
+                class="cart-continue"
+                onclick="closeCart()">
+
+            CONTINUE SHOPPING
+
+        </button>
+
+    </div>
+
+</aside>
 </header>
 
     <!-- Hero Section -->
@@ -104,7 +240,7 @@
 
             <p class="description">
                 At Pehnawa, we believe clothing is more
-                than what you wear — it's how you
+                than what you wear - it's how you
                 express your story.
             </p>
 
@@ -158,48 +294,55 @@ try {
     try (
         Connection con = DriverManager.getConnection(url, "root", "");
         PreparedStatement ps = con.prepareStatement(
-            "SELECT * FROM products WHERE featured = TRUE"
+           "SELECT id, product_name, price, image_url FROM products WHERE featured = TRUE"
         );
         ResultSet rs = ps.executeQuery()
     ) {
 
         while (rs.next()) {
+            int id = rs.getInt("id");
             String name = rs.getString("product_name");
             double price = rs.getDouble("price");
             String image = rs.getString("image_url");
 %>
+        
+    
+<div class="box reveal product-card">
+    <div class="box-content">
 
-    <div class="box reveal product-card">
-        <div class="box-content">
+         <div class="box-img"
+             style="background-image: url('<%= image %>'); cursor: pointer;"
+             onclick="window.location.href='productdetail.jsp?id=<%= id %>'">
 
-            <div class="box-img"
-                 style="background-image: url('<%= image %>');">
+            <button class="wishlist"
+                    onclick="toggleWishlist(this, this.dataset.productId)"
+                    data-product-id="<%= id %>">
 
-                <button class="wishlist"
-                        onclick="toggleWishlist(this)">
-                    <i class="fa-regular fa-heart"></i>
-                </button>
-
-            </div>
-
-            <div class="pic-info">
-                <p>
-                    <%= name %> <br>
-                    <span>Rs. <%= String.format("%,.0f", price) %></span>
-                </p>
-            </div>
-
-            <button class="add-to-cart"
-                    onclick="addToCart(this.dataset.name)"
-                    data-name="<%= name %>">
-
-                <i class="fa-solid fa-bag-shopping"></i>
-                Add to Bag
+                <i class="fa-regular fa-heart"></i>
 
             </button>
 
         </div>
+
+        <div class="pic-info">
+            <p>
+                <%= name %> <br>
+                <span>Rs. <%= String.format("%,.0f", price) %></span>
+            </p>
+        </div>
+
+        <button class="add-to-cart"
+                onclick="addToCart(this.dataset.name)"
+                data-name="<%= name %>">
+
+            <i class="fa-solid fa-bag-shopping"></i>
+            Add to Bag
+
+        </button>
+
     </div>
+</div>
+
 
 <%
         }
@@ -318,12 +461,19 @@ try {
 
   <!-- Bottom Bar -->
   <div class="footer-bottom">
-    <p>© 2026 Pehnawa. All rights reserved.</p>
+    <p><i class="fa-regular fa-copyright"></i> 2026 Pehnawa. All rights reserved.</p>
     <p>Designed with care · Wear Your Story.</p>
   </div>
 </footer>
             <div class="cursor-dot"></div>
             <div class="cursor-outline"></div>
+                <script src="cart.js"></script>
+            <script src="wishlist.js"></script>
+            <!-- PEHNAWA TOAST NOTIFICATION -->
+<div id="pehnawa-toast" class="pehnawa-toast">
+    <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">Product added successfully!</span>
+</div>
 </body>
 </html>
 

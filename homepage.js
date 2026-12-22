@@ -1,91 +1,4 @@
 
-
-function toggleWishlist(button, productId) {
-    if (!productId) {
-        console.error("A unique product ID is required.");
-        return;
-    }
-
-    let wishlist = getWishlist();
-
-    const icon = button.querySelector("i");
-
-    if (wishlist.includes(productId)) {
-        // Remove product from wishlist
-        wishlist = wishlist.filter(function(id) {
-            return id !== productId;
-        });
-
-        button.classList.remove("active", "liked");
-
-        if (icon) {
-            icon.classList.remove("fa-solid");
-            icon.classList.add("fa-regular");
-        }
-
-    } else {
-        // Add product to wishlist
-        wishlist.push(productId);
-
-        button.classList.add("active", "liked");
-
-        if (icon) {
-            icon.classList.remove("fa-regular");
-            icon.classList.add("fa-solid");
-        }
-    }
-
-    localStorage.setItem(
-        "pehnawaWishlist",
-        JSON.stringify(wishlist)
-    );
-
-    updateWishlistCount();
-}
-
-
-/* Update the wishlist number in the header */
-
-function updateWishlistCount() {
-    const wishCount = document.getElementById("wish_count");
-
-    if (!wishCount) return;
-
-    wishCount.textContent = getWishlist().length;
-}
-
-
-/* Restore selected hearts when the page opens */
-
-function loadWishlistHearts() {
-    const wishlist = getWishlist();
-
-    document.querySelectorAll(".wishlist-btn").forEach(
-        function(button) {
-            // Read the product ID from the onclick attribute
-            const onclickText = button.getAttribute("onclick") || "";
-
-            const match = onclickText.match(
-                /toggleWishlist\(this,\s*['"]([^'"]+)['"]\)/
-            );
-
-            if (!match) return;
-
-            const productId = match[1];
-            const selected = wishlist.includes(productId);
-            const icon = button.querySelector("i");
-
-            button.classList.toggle("active", selected);
-            button.classList.toggle("liked", selected);
-
-            if (icon) {
-                icon.classList.toggle("fa-solid", selected);
-                icon.classList.toggle("fa-regular", !selected);
-            }
-        }
-    );
-}
-
 /* 2. SCROLL REVEAL ANIMATION
 */
 
@@ -126,7 +39,7 @@ function addToCart(productName) {
     window.location.href =
         "add_to_cart.jsp?product=" +
         encodeURIComponent(productName);
-
+    showToast(productName + " added to your bag!");
 }
 function updateCartCount() {
 
@@ -152,19 +65,7 @@ function updateCartCount() {
             console.error("Cart count error:", error);
         });
 }
-function getWishlist() {
-    try {
-        const wishlist = JSON.parse(
-            localStorage.getItem("pehnawaWishlist") || "[]"
-        );
 
-        return Array.isArray(wishlist) ? wishlist : [];
-
-    } catch (error) {
-        console.error("Could not read wishlist:", error);
-        return [];
-    }
-}
 
 // user accont dropdown
 
@@ -322,8 +223,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     updateCartCount();
 
-    updateWishlistCount();
-
+    
     updateAccountStatus();
 
 });
