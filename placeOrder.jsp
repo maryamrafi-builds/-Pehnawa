@@ -1,6 +1,7 @@
 
 <%@ page import="java.sql.*" %>
 <%@ page import="java.net.URLEncoder" %>
+<%@ page import="com.pehnawa.mail.EmailSender" %>
 
 <%
 request.setCharacterEncoding("UTF-8");
@@ -104,22 +105,49 @@ try {
             ps.setDouble(11, price);
             ps.setDouble(12, total);
 
-            int result = ps.executeUpdate();
+            
+int result = ps.executeUpdate();
 
-            if (result > 0) {
+if (result > 0) {
 
-                // Return to checkout and show success popup
-                String encodedSize = URLEncoder.encode(size, "UTF-8");
+    // Send order confirmation email
+    // Email failure will NOT cancel the saved order
+    try {
 
-                response.sendRedirect(
-                    "checkout.jsp?productId=" + productId
-                    + "&size=" + encodedSize
-                    + "&quantity=" + quantity
-                    + "&ordered=1"
-                );
+        EmailSender.sendOrderConfirmation(
+            email.trim(),
+            customerName.trim(),
+            productName,
+            size.trim(),
+            quantity,
+            price,
+            total
+        );
 
-                return;
-            }
+        application.log("Order confirmation email sent to: " + email.trim());
+
+    } catch (Exception mailEx) {
+
+        application.log(
+            "Order saved successfully, but confirmation email failed.",
+            mailEx
+        );
+
+    }
+
+    // Return to checkout and show success popup
+    String encodedSize = URLEncoder.encode(size, "UTF-8");
+
+    response.sendRedirect(
+        "checkout.jsp?productId=" + productId
+        + "&size=" + encodedSize
+        + "&quantity=" + quantity
+        + "&ordered=1"
+    );
+
+    return;
+}
+
         }
     }
 

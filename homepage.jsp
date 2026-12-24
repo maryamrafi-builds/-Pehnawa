@@ -36,9 +36,9 @@
             </a>
         </div>
     </div>
-        <a href="#shop">Shop</a>
-        <a href="#about">Blog</a>
-        <a href="#contact">Contact</a>
+        
+        <a href="#site-footer">Blog</a>
+<a href="#footer-contact">Contact</a>
     
     </nav>
 
@@ -85,12 +85,15 @@
             <i class="fa-solid fa-angle-right"></i>
         </a>
 
-            <a href=# class="profile-item">
-            <i class="fa-regular fa-heart"></i>
-            <span>My Wishlist</span>
-            <i class="fa-solid fa-angle-right"></i>
+            <a href="#" class="profile-item"
+   onclick="event.preventDefault(); 
+            document.getElementById('profile-menu').classList.remove('show');
+            openWishlist(event);">
 
-        </a>
+    <i class="fa-regular fa-heart"></i>
+    <span>My Wishlist</span>
+    <i class="fa-solid fa-angle-right"></i>
+</a>
             <hr>
             <a href="logout.jsp" class="profile-item logout-item">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -391,7 +394,7 @@ try {
         </section>
 
         <!-- main footer         -->
-         <footer class="site-footer">
+         <footer class="site-footer" id="site-footer">
         <div class="footer-container">
 
     <!-- Brand -->
@@ -415,13 +418,13 @@ try {
     </div>
 
     <!-- Quick Links -->
-    <div class="footer-column">
+    <div class="footer-column" >
       <h3>Quick Links</h3>
-      <a href="#home">Home</a>
-      <a href="#shop">Shop</a>
+      <a href="homepage.jsp">Home</a>
+      
       <a href="#collections">Collections</a>
-      <a href="#eastern">Eastern Wear</a>
-      <a href="#western">Western Wear</a>
+      <a href="eastern.jsp">Eastern Wear</a>
+      <a href="western.jsp">Western Wear</a>
       <a href="#about">About Us</a>
       
     </div>
@@ -438,7 +441,7 @@ try {
     </div>
 
     <!-- Newsletter and Contact -->
-    <div class="footer-column footer-contact">
+    <div class="footer-column footer-contact" id="footer-contact">
       <h3>Stay Connected</h3>
       <p>Subscribe to our newsletter for the latest
         collections, updates and special offers.</p>

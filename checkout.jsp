@@ -1,5 +1,6 @@
 
 <%@ page import="java.sql.*" %>
+<%@ page import="java.util.*" %>
 
 <%
 String id = request.getParameter("productId");
@@ -13,13 +14,20 @@ boolean found = false;
 
 int quantity = 1;
 
-// Check quantity
+// Cart checkout mode when no productId is provided
+boolean cartMode = (id == null || id.trim().isEmpty());
+
+// Store cart products
+List<Map<String, Object>> cartProducts =
+    new ArrayList<Map<String, Object>>();
+
+// Validate quantity for Buy Now
 try {
-    if (quantityText != null && !quantityText.isEmpty()) {
+    if (quantityText != null && !quantityText.trim().isEmpty()) {
         quantity = Integer.parseInt(quantityText);
     }
 
-    if (quantity < 1) {
+    if (quantity < 1 || quantity > 99) {
         quantity = 1;
     }
 
@@ -27,11 +35,10 @@ try {
     quantity = 1;
 }
 
-// Get product from database
-if (id != null) {
+// BUY NOW: Get one product
+if (!cartMode) {
 
     try {
-
         Class.forName("com.mysql.cj.jdbc.Driver");
 
         try (
@@ -42,7 +49,7 @@ if (id != null) {
             );
 
             PreparedStatement ps = con.prepareStatement(
-                "SELECT * FROM products WHERE id = ?"
+                "SELECT id, product_name, price, image_url FROM products WHERE id = ?"
             )
         ) {
 
@@ -53,25 +60,74 @@ if (id != null) {
                 if (rs.next()) {
 
                     found = true;
-
                     name = rs.getString("product_name");
                     image = rs.getString("image_url");
                     price = rs.getDouble("price");
-
                 }
             }
-
         }
 
     } catch (Exception e) {
-
         application.log("Checkout product error", e);
-
     }
+}
+
+// CART CHECKOUT: Get all products from session
+else {
+
+    List<String> cart =
+        (List<String>) session.getAttribute("cart");
+
+    if (cart != null && !cart.isEmpty()) {
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            try (
+                Connection con = DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/pehnawa_signup",
+                    "root",
+                    ""
+                );
+
+                PreparedStatement ps = con.prepareStatement(
+                    "SELECT id, product_name, price, image_url FROM products WHERE product_name = ?"
+                )
+            ) {
+
+                for (String product : cart) {
+
+                    ps.setString(1, product);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+
+                            Map<String, Object> item =
+                                new HashMap<String, Object>();
+
+                            item.put("id", rs.getInt("id"));
+                            item.put("name", rs.getString("product_name"));
+                            item.put("price", rs.getDouble("price"));
+                            item.put("image", rs.getString("image_url"));
+
+                            cartProducts.add(item);
+                        }
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            application.log("Cart checkout error", e);
+        }
+    }
+
+    found = !cartProducts.isEmpty();
 }
 
 double total = price * quantity;
 %>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -118,9 +174,9 @@ double total = price * quantity;
             </a>
         </div>
     </div>
-        <a href="#shop">Shop</a>
-        <a href="#about">Blog</a>
-        <a href="#contact">Contact</a>
+       
+        <a href="#site-footer">Blog</a>
+<a href="#footer-contact">Contact</a>
     
     </nav>
 
@@ -167,12 +223,15 @@ double total = price * quantity;
             <i class="fa-solid fa-angle-right"></i>
         </a>
 
-            <a href=# class="profile-item">
-            <i class="fa-regular fa-heart"></i>
-            <span>My Wishlist</span>
-            <i class="fa-solid fa-angle-right"></i>
+            <a href="#" class="profile-item"
+   onclick="event.preventDefault(); 
+            document.getElementById('profile-menu').classList.remove('show');
+            openWishlist(event);">
 
-        </a>
+    <i class="fa-regular fa-heart"></i>
+    <span>My Wishlist</span>
+    <i class="fa-solid fa-angle-right"></i>
+</a>
             <hr>
             <a href="logout.jsp" class="profile-item logout-item">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -484,7 +543,7 @@ double total = price * quantity;
 
 
  <!-- main footer         -->
-         <footer class="site-footer">
+         <footer class="site-footer" id="site-footer">
         <div class="footer-container">
 
     <!-- Brand -->
@@ -510,11 +569,11 @@ double total = price * quantity;
     <!-- Quick Links -->
     <div class="footer-column">
       <h3>Quick Links</h3>
-      <a href="#home">Home</a>
-      <a href="#shop">Shop</a>
+    <a href="homepage.jsp">Home</a>
+      
       <a href="#collections">Collections</a>
-      <a href="#eastern">Eastern Wear</a>
-      <a href="#western">Western Wear</a>
+      <a href="eastern.jsp">Eastern Wear</a>
+      <a href="western.jsp">Western Wear</a>
       <a href="#about">About Us</a>
       
     </div>
@@ -531,7 +590,7 @@ double total = price * quantity;
     </div>
 
     <!-- Newsletter and Contact -->
-    <div class="footer-column footer-contact">
+    <div class="footer-column footer-contact" id="footer-contact">
       <h3>Stay Connected</h3>
       <p>Subscribe to our newsletter for the latest
         collections, updates and special offers.</p>

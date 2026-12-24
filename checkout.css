@@ -33,6 +33,7 @@ h1, h2, h3 {
 
 .header {
     position: absolute;
+    
     top: 0;
     left: 0;
     width: 100%;
@@ -1398,7 +1399,7 @@ nav a:hover {
 .place-order:hover {
     background: #5e2d20;
 }
-```
+
 /* NOT FOUND */
 
 .not-found {

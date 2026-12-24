@@ -105,9 +105,9 @@ String[] sizes = sizesText == null
             </a>
         </div>
     </div>
-        <a href="#shop">Shop</a>
-        <a href="#about">Blog</a>
-        <a href="#contact">Contact</a>
+        
+        <a href="#site-footer">Blog</a>
+<a href="#footer-contact">Contact</a>
     
     </nav>
 
@@ -154,12 +154,15 @@ String[] sizes = sizesText == null
             <i class="fa-solid fa-angle-right"></i>
         </a>
 
-            <a href=# class="profile-item">
-            <i class="fa-regular fa-heart"></i>
-            <span>My Wishlist</span>
-            <i class="fa-solid fa-angle-right"></i>
+            <a href="#" class="profile-item"
+   onclick="event.preventDefault(); 
+            document.getElementById('profile-menu').classList.remove('show');
+            openWishlist(event);">
 
-        </a>
+    <i class="fa-regular fa-heart"></i>
+    <span>My Wishlist</span>
+    <i class="fa-solid fa-angle-right"></i>
+</a>
             <hr>
             <a href="logout.jsp" class="profile-item logout-item">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -414,10 +417,9 @@ String[] sizes = sizesText == null
 
     <!-- BUY NOW BUTTON -->
 
-    <button type="submit"
+    <button type="button"
             class="buy-now"
-            onclick="buyNow()"
-            formmethod="get">
+            onclick="buyNow()">
 
         BUY NOW
 
@@ -462,7 +464,7 @@ String[] sizes = sizesText == null
 
     
          <!-- main footer         -->
-         <footer class="site-footer">
+         <footer class="site-footer" id="site-footer">
         <div class="footer-container">
 
     <!-- Brand -->
@@ -488,11 +490,11 @@ String[] sizes = sizesText == null
     <!-- Quick Links -->
     <div class="footer-column">
       <h3>Quick Links</h3>
-      <a href="#home">Home</a>
-      <a href="#shop">Shop</a>
+    <a href="homepage.jsp">Home</a>
+      
       <a href="#collections">Collections</a>
-      <a href="#eastern">Eastern Wear</a>
-      <a href="#western">Western Wear</a>
+      <a href="eastern.jsp">Eastern Wear</a>
+      <a href="western.jsp">Western Wear</a>
       <a href="#about">About Us</a>
       
     </div>
@@ -509,7 +511,7 @@ String[] sizes = sizesText == null
     </div>
 
     <!-- Newsletter and Contact -->
-    <div class="footer-column footer-contact">
+    <div class="footer-column footer-contact" id="footer-contact">
       <h3>Stay Connected</h3>
       <p>Subscribe to our newsletter for the latest
         collections, updates and special offers.</p>
@@ -544,40 +546,80 @@ String[] sizes = sizesText == null
             
             
             <script>
-            function buyNow() {
+          
+function buyNow() {
 
-    // Get selected size
-    let size = document.querySelector(
-        'input[name="size"]:checked'
-    );
+    // First check login status
+    fetch("user_status.jsp", { cache: "no-store" })
 
-    // Check size selection
-    if (!size) {
-        alert("Please select your size first!");
-        return;
-    }
+        .then(response => response.text())
 
-    // Get quantity
-    let quantity = document.querySelector(
-        'input[name="quantity"]'
-    ).value;
+        .then(data => {
 
-    // Check quantity
-    if (quantity < 1 || !quantity) {
-        alert("Please enter a valid quantity!");
-        return;
-    }
+            data = data.trim();
 
-    // Get product ID
-    let id = "<%= id %>";
+            // Check whether user is logged in
+            if (!data.startsWith("IN|")) {
 
-    // Open checkout page
-    window.location.href =
-        "checkout.jsp?id=" + encodeURIComponent(id) +
-        "&size=" + encodeURIComponent(size.value) +
-        "&quantity=" + encodeURIComponent(quantity);
+                showToast("Please login first to place your order!", "error");
 
+               setTimeout(function() {
+        window.location.href = "login.html";
+    }, 1800);
+
+                return;
+            }
+
+            // Get selected size
+            let size = document.querySelector(
+                'input[name="size"]:checked'
+            );
+
+            if (!size) {
+                showToast("Please select your size first!,error");
+                return;
+            }
+
+            // Get quantity
+            const quantityInput = document.querySelector(
+    'input[name="quantity"]'
+);
+
+const quantity = parseInt(quantityInput.value, 10);
+
+if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    showToast("Please enter a quantity between 1 and 99!", "error");
+    return;
 }
+
+            if (quantity < 1 || !quantity) {
+                showToast("Please enter a valid quantity!", "error");
+                return;
+            }
+
+            // Get product ID
+            let id = "<%= id %>";
+
+            // Go to checkout
+           const checkoutURL = new URL("checkout.jsp", window.location.href);
+
+checkoutURL.searchParams.set("productId", id);
+checkoutURL.searchParams.set("size", size.value);
+checkoutURL.searchParams.set("quantity", quantity);
+
+window.location.href = checkoutURL.toString();
+
+        })
+
+        .catch(error => {
+
+            console.error("Login check error:", error);
+
+           showToast("Unable to verify login. Please try again.", "error");
+
+        });
+}
+
             </script>
 
         
@@ -779,10 +821,16 @@ function addProductDetailToCart() {
 
     .then(response => {
 
-        if (response.status === 401) {
-            showToast("Please login first!", "error");
-            return null;
-        }
+       if (response.status === 401) {
+
+    showToast("Please login first to add products to your bag!", "error");
+
+    setTimeout(function() {
+        window.location.href = "login.html";
+    }, 1800);
+
+    return null;
+}
 
         if (!response.ok) {
             throw new Error("Unable to add product");

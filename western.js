@@ -58,29 +58,56 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 });
 
-
-
-
 function addToBag(productName) {
 
-    fetch("add_to_cart.jsp?product=" + encodeURIComponent(productName), {
+    // First check whether the user is logged in
+    fetch("user_status.jsp", {
         cache: "no-store"
     })
     .then(function(response) {
         if (!response.ok) {
+            throw new Error("Unable to check login status");
+        }
+        return response.text();
+    })
+    .then(function(data) {
+
+        data = data.trim();
+
+        // USER IS NOT LOGGED IN
+        if (!data.startsWith("IN|")) {
+
+            showToast("Please login first to add products to your bag!");
+
+            setTimeout(function() {
+                window.location.href = "login.html";
+            }, 1500);
+
+            return;
+        }
+
+        // USER IS LOGGED IN: ADD PRODUCT TO CART
+        return fetch("add_to_cart.jsp?product=" + encodeURIComponent(productName), {
+            cache: "no-store"
+        });
+    })
+    .then(function(response) {
+
+        // Stop if user was redirected or no cart request was made
+        if (!response) return;
+
+        if (!response.ok) {
             throw new Error("Failed to add product to cart");
         }
 
-        return response.text();
-    })
-    .then(function() {
-
-        // Update the cart count in the header
         return fetch("cart_count.jsp", {
             cache: "no-store"
         });
     })
     .then(function(response) {
+
+        if (!response) return;
+
         if (!response.ok) {
             throw new Error("Failed to update cart count");
         }
@@ -89,14 +116,16 @@ function addToBag(productName) {
     })
     .then(function(count) {
 
-        // Display the updated count
+        if (count === undefined) return;
+
         const cartCount = document.getElementById("cart_count");
 
         if (cartCount) {
             cartCount.textContent = count.trim();
         }
 
-        // Scroll smoothly to the top/header
+        showToast(productName + " added to your bag!");
+
         window.scrollTo({
             top: 0,
             behavior: "smooth"
@@ -105,9 +134,12 @@ function addToBag(productName) {
     })
     .catch(function(error) {
         console.error("Cart error:", error);
+        showToast("Something went wrong. Please try again.");
     });
-    showToast(productName + " added to your bag!");
 }
+
+
+
 function updateCartCount() {
     const cartCount = document.getElementById("cart_count");
 
